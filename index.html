@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Deal Copilot — 議事録から MEDDIC を自動生成</title>
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <span class="logo">◆</span>
+    <div>
+      <strong>Deal Copilot</strong>
+      <small>議事録を貼るだけで MEDDIC とタスクが完成</small>
+    </div>
+  </div>
+  <nav class="tabs" role="tablist">
+    <button class="tab active" data-view="analyze">商談分析</button>
+    <button class="tab" data-view="tasks">タスク <span class="badge" id="task-badge">0</span></button>
+    <button class="tab" data-view="manager">マネージャー</button>
+  </nav>
+  <button class="ghost small" id="reset">デモをリセット</button>
+</header>
+
+<main>
+  <!-- 商談分析 -->
+  <section class="view" id="view-analyze">
+    <div class="layout">
+      <aside class="panel input-panel">
+        <div class="deal-row">
+          <label>商談
+            <select id="deal-select"></select>
+          </label>
+          <button class="ghost small" id="new-deal">＋ 新規商談</button>
+        </div>
+        <div class="deal-meta">
+          <label>顧客名<input id="deal-company" placeholder="株式会社サクラ製作所"></label>
+          <label>想定金額（万円）<input id="deal-amount" type="number" min="0" placeholder="2000"></label>
+        </div>
+
+        <label for="minutes" class="label">議事録</label>
+        <textarea id="minutes" placeholder="商談の議事録・メモ・文字起こしを貼り付けてください"></textarea>
+        <div class="buttons">
+          <button class="primary" id="analyze">MEDDIC を生成</button>
+          <span id="sample-buttons"></span>
+        </div>
+
+        <div class="history">
+          <h3>議事録の履歴 <small>（追加するほど MEDDIC が育ちます）</small></h3>
+          <ol id="history-list"></ol>
+        </div>
+      </aside>
+
+      <section class="panel result-panel">
+        <div class="score-head">
+          <div class="ring" id="score-ring"><span id="score-num">0</span><small>%</small></div>
+          <div>
+            <div class="forecast" id="forecast">—</div>
+            <p class="muted" id="forecast-note">議事録を入力すると MEDDIC の充足率を判定します</p>
+          </div>
+        </div>
+        <div class="meddic-grid" id="meddic-grid"></div>
+        <div class="next-questions" id="next-questions" hidden>
+          <h3>次回商談で聞くべき質問</h3>
+          <ul id="question-list"></ul>
+        </div>
+      </section>
+    </div>
+  </section>
+
+  <!-- タスク -->
+  <section class="view" id="view-tasks" hidden>
+    <div class="panel task-toolbar">
+      <label>商談<select id="task-filter"></select></label>
+      <form id="task-form">
+        <input id="task-title" placeholder="タスクを追加（例：見積書を送付する）" required>
+        <input id="task-due" type="date">
+        <button class="primary">追加</button>
+      </form>
+    </div>
+    <div class="kanban" id="kanban"></div>
+  </section>
+
+  <!-- マネージャー -->
+  <section class="view" id="view-manager" hidden>
+    <div class="kpis" id="kpis"></div>
+    <div class="panel">
+      <div class="panel-head">
+        <h2>パイプライン</h2>
+        <div>
+          <button class="ghost small" id="copy-report">Slack 用レポートをコピー</button>
+          <span class="muted small-text" id="copy-status"></span>
+        </div>
+      </div>
+      <table class="pipeline">
+        <thead><tr><th>商談</th><th>金額</th><th>M</th><th>E</th><th>D</th><th>D</th><th>I</th><th>C</th><th>充足率</th><th>フォーキャスト</th><th>次のアクション</th></tr></thead>
+        <tbody id="pipeline-body"></tbody>
+      </table>
+    </div>
+  </section>
+</main>
+
+<div class="celebrate" id="celebrate" hidden>
+  <div class="celebrate-card">
+    <div class="celebrate-title">MEDDIC コンプリート！</div>
+    <p id="celebrate-text"></p>
+    <blockquote>「この精度で毎回上がってくるなら、フォーキャスト会議いらないね。」<br><small>— 営業マネージャー</small></blockquote>
+    <button class="primary" id="celebrate-close">マネージャー画面を見る</button>
+  </div>
+</div>
+<canvas id="confetti"></canvas>
+<div class="toast" id="toast" hidden></div>
+
+<script src="js/meddic.js"></script>
+<script src="js/samples.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
