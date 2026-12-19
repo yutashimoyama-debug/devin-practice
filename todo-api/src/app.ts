@@ -6,8 +6,9 @@ export function createApp(store: TodoStore = new TodoStore()) {
   app.use(express.json());
 
   const parseId = (raw: string): number | undefined => {
+    if (!/^[1-9]\d*$/.test(raw)) return undefined;
     const id = Number(raw);
-    return Number.isInteger(id) && id > 0 ? id : undefined;
+    return Number.isSafeInteger(id) ? id : undefined;
   };
 
   app.get('/todos', (_req: Request, res: Response) => {
