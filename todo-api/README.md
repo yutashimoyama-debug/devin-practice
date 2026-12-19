@@ -54,12 +54,13 @@ ToDo の形式:
 
 | メソッド | パス | ボディ / クエリ | 成功時 | エラー |
 |---|---|---|---|---|
-| POST | `/todos` | `{ "title", "dueDate"?, "priority"? }` | 201 作成した ToDo | 400 title が空、または dueDate / priority が不正 |
+| POST | `/todos` | `{ "title", "dueDate"?, "priority"? }`（その他の項目は無視） | 201 作成した ToDo | 400 title が空、または dueDate / priority が不正 |
 | GET | `/todos` | クエリ（下記の絞り込み） | 200 ToDo の配列 | 400 クエリが不正 |
 | PATCH | `/todos/:id` | `{ "title"?, "completed"?, "dueDate"?, "priority"? }`（1 つ以上） | 200 更新後の ToDo | 400 id / 値が不正、または更新項目がない。404 該当なし |
 | DELETE | `/todos/:id` | - | 204 ボディなし | 400 不正な id、404 該当なし |
 
 - `:id` は先頭が 0 でない正の整数のみ受け付けます。
+- エラー時は `{ "error": "..." }` 形式の JSON を返します。リクエストボディが不正な JSON の場合は 400 `{ "error": "invalid JSON body" }` を返します。
 - PATCH は指定した項目だけを更新します。`"dueDate": null` を指定すると期限日を削除します。1 つでも不正な値があれば何も更新せず 400 を返します。
 
 ### GET /todos の絞り込み
