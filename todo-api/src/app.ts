@@ -1,4 +1,4 @@
-import express, { Request, Response } from 'express';
+import express, { NextFunction, Request, Response } from 'express';
 import { PRIORITIES, TodoFilter, TodoStore, TodoUpdate } from './todoStore';
 import { isIsoDate, isPriority } from './validation';
 
@@ -87,7 +87,7 @@ export function createApp(store: TodoStore = new TodoStore()) {
     if (typeof title !== 'string' || title.trim() === '') {
       return res.status(400).json({ error: 'title is required' });
     }
-    const fields = parseTodoFields(req.body);
+    const fields = parseTodoFields({ dueDate: req.body.dueDate, priority: req.body.priority });
     if ('error' in fields) {
       return res.status(400).json({ error: fields.error });
     }
@@ -125,6 +125,14 @@ export function createApp(store: TodoStore = new TodoStore()) {
       return res.status(404).json({ error: 'todo not found' });
     }
     res.status(204).send();
+  });
+
+  app.use((err: { status?: number; type?: string }, _req: Request, res: Response, _next: NextFunction) => {
+    if (err.type === 'entity.parse.failed') {
+      return res.status(400).json({ error: 'invalid JSON body' });
+    }
+    const status = err.status !== undefined && err.status >= 400 && err.status < 500 ? err.status : 500;
+    res.status(status).json({ error: status === 500 ? 'internal server error' : 'invalid request' });
   });
 
   return app;

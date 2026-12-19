@@ -197,4 +197,27 @@ describe('ToDo API', () => {
       expect((await request(app).patch('/todos/99').send({ title: 'b' })).status).toBe(404);
     });
   });
+
+  describe('regressions', () => {
+    it.each([['false'], [true], [null], [1]])(
+      'ignores completed (%p) on create and creates an uncompleted todo',
+      async (completed) => {
+        const res = await request(app).post('/todos').send({ title: 'a', completed });
+        expect(res.status).toBe(201);
+        expect(res.body.completed).toBe(false);
+      },
+    );
+
+    it.each([
+      ['post', '/todos'],
+      ['patch', '/todos/1'],
+    ] as const)('returns a JSON 400 error for malformed JSON on %s %s', async (method, path) => {
+      await request(app).post('/todos').send({ title: 'a' });
+      const res = await request(app)[method](path).set('Content-Type', 'application/json').send('{"title":');
+      expect(res.status).toBe(400);
+      expect(res.headers['content-type']).toMatch(/application\/json/);
+      expect(res.body).toEqual({ error: 'invalid JSON body' });
+      expect((await request(app).get('/todos')).body).toHaveLength(1);
+    });
+  });
 });
